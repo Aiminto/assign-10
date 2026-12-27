@@ -1,0 +1,46 @@
+{
+  "name": "marketplace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-category e-commerce platform (modular monolith) — see AGENTS.md and docs/",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch app/src/http/server.ts",
+    "start": "tsx app/src/http/server.ts",
+    "migrate": "tsx app/src/shared/migrate-cli.ts",
+    "typecheck": "tsc --noEmit",
+    "lint:js": "eslint .",
+    "lint": "npm run typecheck && npm run lint:js && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.6",
+    "pino": "^10.4.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.30.0",
+    "mongodb-memory-server": "^12.1.0",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.35.0",
+    "vitest": "^3.2.4"
+  },
+  "allowScripts": {
+    "mongodb-memory-server@12.1.0": true,
+    "esbuild@0.28.2": true
+  }
+}
