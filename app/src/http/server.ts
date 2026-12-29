@@ -24,7 +24,7 @@ async function main(): Promise<void> {
   await seedCatalog();
 
   const server = app.listen(config.port, '0.0.0.0');
-
+   
   const shutdown = async (signal: string): Promise<void> => {
     console.log(`shutting down (${signal})`);
     server.close();
