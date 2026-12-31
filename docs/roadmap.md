@@ -114,3 +114,23 @@ Phase 0 ──▶ Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 
 | End of Phase 4                                    | G4          |
 | End of Phase 6                                    | G5 → launch |
 | Any payment/delivery/tax/legal/marketplace change | G6          |
+
+## Build-brief phase mapping (2026-12-29)
+
+The owner's 10-phase build brief maps onto this roadmap as follows. The
+**roadmap stays authoritative** for ordering (vertical slices, gates); the
+brief's phases are re-expressed here so nothing is silently skipped or
+double-tracked.
+
+| Brief phase             | Roadmap equivalent                         | Notes                                                                                                                       |
+| ----------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Requirements        | Phase 0 (done) + this mapping              | ✅ done 2026-12-29: OQ-34..40, FR-AUTH-07..08, FR-ADDR-01..04                                                               |
+| 2 — Architecture        | Phase 0 (done) + ADR-014                   | ✅ done 2026-12-29                                                                                                          |
+| 3 — Database            | Phase 2 exit (**G3**) + Phase 4 schema     | ✅ **G3 signed 2026-12-29** (OQ-40 resolved: snapshot + single default; FR-ORD-09); cart/orders land with their slices      |
+| 4 — Foundation          | Phase 0 (done) for `app/`; `web/` skeleton | ✅ done 2026-12-29: CORS (ADR-014), CI (NFR-OPS-03), graceful shutdown; `web/` scaffold + tooling still OQ-37               |
+| 5 — Authentication      | Phase 1                                    | ✅ done (ADR-005; audited 2026-12-29 — COOKIE_SECURE enforced in prod; Auth.js question = OQ-35)                            |
+| 6 — Core modules        | Phase 2 (✅) + Phase 3 + Phase 4           | ✅ catalog audited 2026-12-29 (FR-CAT-05/06 tests added); G3 signed → discovery unblocked; variants/wishlist gated by OQ-36 |
+| 7 — Checkout and orders | Phase 4                                    | incl. idempotency, stock, state machine; closes **G4**                                                                      |
+| 8 — Payments (Stripe)   | Phase 7+ backlog                           | ⛔ ADR-009 — **G6** required first (OQ-36)                                                                                  |
+| 9 — Frontend            | Phase 3 UI + Phase 5 dashboards            | Next.js storefront per ADR-014                                                                                              |
+| 10 — Quality assurance  | Phase 6 (hardening) + per-slice tests      | AGENTS §5: tests ship **with each slice**, not only at the end                                                              |

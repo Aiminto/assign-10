@@ -20,6 +20,17 @@ Decisions: ADR-011 (REST/JSON), `docs/decisions/ADR-005-authentication.md`.
   always applied on top of role.
 - Operational probes (no auth): `GET /healthz` (liveness), `GET /readyz`
   (readiness; `503` when the database is unreachable).
+- Cross-origin (CORS): the API serves the separately deployed storefront
+  (ADR-014). Only origins in the `WEB_ORIGINS` allow-list (comma-separated,
+  validated at boot, **required in production**) receive CORS headers; the
+  request's origin is echoed with `Access-Control-Allow-Credentials: true`
+  and `Vary: Origin`. Preflights (`OPTIONS` with
+  `Access-Control-Request-Method`) are answered `204` — allowed origins get
+  the allow-lists (`content-type`, `x-csrf-token`, `x-request-id`), unknown
+  origins get an empty response; all other responses are left untouched so
+  the browser enforces the block. CORS does **not** make cookies work
+  cross-site: `web/` and the API must still share one registrable domain
+  (ADR-014 §4).
 
 ### 1.2 Pagination, filtering, sorting
 
@@ -214,7 +225,8 @@ Listing semantics (Phase 2):
 | PATCH  | `/orders/{id}/status` | S (own lines) / A                                                   | order visible to actor    | body: `status` ∈ `confirmed\|fulfilled\|completed`; server validates transition (FR-ORD-04) |
 
 Validation: `address_id` must belong to buyer; cart non-empty; stock rechecked
-atomically (FR-ORD-07).
+atomically (FR-ORD-07). The order stores an immutable **snapshot** of the
+address — later edits/deletions never change it (FR-ORD-09, OQ-40).
 
 ### 3.9 Admin
 

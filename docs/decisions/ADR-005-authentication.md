@@ -50,3 +50,13 @@ framework-managed sessions.
 ## References
 
 `docs/requirements.md` FR-AUTH-01..06, NFR-SEC-02/08 · `docs/api.md` §1–2
+
+**Update 2026-12-29 (build brief Phase 5)**: audit of the implemented
+module against this ADR found full parity — server-side DB sessions with
+HMAC-digest ids, sliding 14-day idle expiry, double-submit CSRF, scrypt
+(the memory-hard KDF of this class; Node `crypto`, no extra dependency),
+constant-work login, audited role denials, revocation on suspension and
+password change. The one gap found: production could boot with
+`COOKIE_SECURE=false` despite api.md §1.1 — closed by boot validation in
+`shared/config.ts`. The Auth.js question stays open as **OQ-35**; this ADR
+is unchanged.

@@ -567,4 +567,80 @@ describe('products (FR-PROD-*, FR-CAT-03..06)', () => {
       ),
     ).toBe(true);
   });
+
+  // -------------------------------------------------------------------------
+  // Category change & shared core (FR-CAT-05/06)
+  // -------------------------------------------------------------------------
+
+  const vehicleAttributes = [
+    { key: 'vin', value: '1HGCM82633A123456' },
+    { key: 'year', value: 2019 },
+    { key: 'mileage_km', value: 84000 },
+    { key: 'fuel_type', value: 'petrol' },
+    { key: 'transmission', value: 'automatic' },
+  ];
+
+  it('revalidates attributes when the category changes (FR-CAT-05)', async () => {
+    const created = await seller.post('/api/v1/products', validProduct());
+    expect(created.statusCode).toBe(201);
+    const id = created.json().data.id as string;
+
+    // Moving without a new set revalidates the existing values against the
+    // target category: brand/model don't exist there and every required
+    // vehicle attribute is missing → 422, category untouched (atomic).
+    const blindMove = await seller.patch(`/api/v1/products/${id}`, {
+      category_slug: 'vehicles',
+    });
+    expect(blindMove.statusCode).toBe(422);
+    expect(blindMove.json().code).toBe('MISSING_REQUIRED_ATTRIBUTE');
+    expect(
+      blindMove.json().errors.map((error: { field: string }) => error.field),
+    ).toContain('attributes.vin');
+    const unchanged = await seller.get(`/api/v1/products/${id}`);
+    expect(unchanged.json().data.category_slug).toBe('electronics');
+
+    // A complete set for the target category succeeds and rewrites the rows.
+    const moved = await seller.patch(`/api/v1/products/${id}`, {
+      category_slug: 'vehicles',
+      attributes: vehicleAttributes,
+    });
+    expect(moved.statusCode).toBe(200);
+    expect(moved.json().data.category_slug).toBe('vehicles');
+
+    // The old category's values are gone, not carried over.
+    const detail = await seller.get(`/api/v1/products/${id}`);
+    const keys = (detail.json().data.attributes as Array<{ key: string }>).map(
+      (attribute) => attribute.key,
+    );
+    expect(keys).toEqual(['vin', 'year', 'mileage_km', 'fuel_type', 'transmission']);
+  });
+
+  it('keeps one shared product core regardless of category (FR-CAT-06)', async () => {
+    const electronics = await seller.post('/api/v1/products', validProduct());
+    const vehicles = await seller.post(
+      '/api/v1/products',
+      validProduct({
+        category_slug: 'vehicles',
+        title: '2019 family sedan',
+        description: 'Full service history, one owner.',
+        attributes: vehicleAttributes,
+      }),
+    );
+    expect(electronics.statusCode).toBe(201);
+    expect(vehicles.statusCode).toBe(201);
+
+    // Identical core shape for both categories; category-specific data
+    // lives only in attributes, never as extra top-level fields.
+    const coreFields = ['title', 'description', 'condition', 'price', 'stock', 'images'];
+    for (const data of [electronics.json().data, vehicles.json().data]) {
+      for (const field of coreFields) expect(data).toHaveProperty(field);
+    }
+
+    const vehicleData = vehicles.json().data;
+    expect(vehicleData.price).toEqual({ amount_minor: 12999, currency: 'EUR' });
+    expect(vehicleData.condition).toBe('new');
+    expect(vehicleData.stock).toBe(25);
+    expect(vehicleData.images).toEqual([]);
+    expect(Object.keys(vehicleData)).not.toContain('vin');
+  });
 });

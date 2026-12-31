@@ -24,10 +24,16 @@ async function main(): Promise<void> {
   await seedCatalog();
 
   const server = app.listen(config.port, '0.0.0.0');
-   
+
   const shutdown = async (signal: string): Promise<void> => {
     console.log(`shutting down (${signal})`);
-    server.close();
+    // Stop accepting connections, drop idle keep-alives and let in-flight
+    // requests finish before the DB connection goes away (NFR-OPS-04:
+    // rolling deploys must not cut live traffic).
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+      server.closeIdleConnections();
+    });
     await disconnectDb();
     process.exit(0);
   };

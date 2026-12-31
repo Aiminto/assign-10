@@ -1,6 +1,8 @@
 # Requirements — Testable Statements
 
-Status: approved (G1, 2026-12-26) · Source: `docs/product.md` · Format: Given/When/Then style,
+Status: approved (G1, 2026-12-26) · amended 2026-12-29 (Phase 1 of build
+brief: FR-AUTH-07..08, FR-ADDR-01..04, NFR-DATA-03 aligned with ADR-013) ·
+Source: `docs/product.md` · Format: Given/When/Then style,
 each statement independently verifiable. IDs are stable; do not renumber.
 
 ## 1. Functional requirements
@@ -21,6 +23,13 @@ each statement independently verifiable. IDs are stable; do not renumber.
   on any `seller` or `admin` operation, and the denial is audited.
 - **FR-AUTH-06** Passwords are never stored, logged, or returned in plaintext
   (verifiable by inspecting the DB and logs after registration).
+- **FR-AUTH-07** A signed-in user reads their own profile
+  (`GET /api/v1/users/me`: name, email, role, `seller_status`) and updates
+  `name` and/or `password` (`PATCH`); a password change requires the
+  `current_password`, re-validates the password policy, and revokes all
+  other sessions while the current one stays valid.
+- **FR-AUTH-08** Profile data is never returned to any other user; only an
+  admin may read or modify another user's account (FR-ADMIN-01).
 
 ### 1.2 Catalog & categories (FR-CAT)
 
@@ -109,6 +118,10 @@ each statement independently verifiable. IDs are stable; do not renumber.
   one `409`.
 - **FR-ORD-08** No payment is captured by the platform in MVP; the order
   documents state `payment: not_processed` and no payment data is collected.
+- **FR-ORD-09** A placed order stores an **immutable snapshot** of the
+  buyer's shipping address (OQ-40, resolved 2026-12-29); editing or
+  deleting the address later never alters a placed order — the same
+  principle as line snapshots (FR-ORD-01).
 
 ### 1.7 Seller workspace (FR-SELL)
 
@@ -129,6 +142,22 @@ each statement independently verifiable. IDs are stable; do not renumber.
   target, timestamp, and request id, retrievable via an admin endpoint.
 - **FR-ADMIN-04** An admin dashboard reports counts (users, active products,
   orders by state) computed from the primary database.
+
+### 1.9 Address book (FR-ADDR)
+
+- **FR-ADDR-01** A signed-in user CRUDs their own shipping addresses
+  (`GET/POST/PATCH/DELETE /api/v1/users/me/addresses`); another user's
+  address is never readable or modifiable (`404`, not `403`, to avoid
+  enumeration).
+- **FR-ADDR-02** `country` is an ISO-3166 alpha-2 code; `line1`, `city`,
+  `postal_code` are required; payloads are Zod-validated at the boundary
+  (NFR-SEC-04).
+- **FR-ADDR-03** At most one address per user is `is_default` (OQ-40,
+  resolved 2026-12-29); setting a new default clears the previous one
+  atomically (partial unique index).
+- **FR-ADDR-04** Checkout accepts only an `address_id` owned by the buyer
+  (api.md §4.2); the placed order stores an immutable snapshot of that
+  address (FR-ORD-09, OQ-40).
 
 ## 2. Non-functional requirements
 
@@ -180,8 +209,10 @@ each statement independently verifiable. IDs are stable; do not renumber.
 - **NFR-DATA-01** Money is stored as integer minor units plus ISO-4217 code;
   a test asserts no float column exists for monetary values.
 - **NFR-DATA-02** All timestamps are UTC; API returns ISO-8601 with `Z`.
-- **NFR-DATA-03** Referential integrity is enforced by foreign keys; no orphan
-  order lines, carts, or product attributes.
+- **NFR-DATA-03** Referential integrity is enforced in the service layer
+  (no database foreign keys — ADR-013): no orphan order lines, carts, or
+  product attributes; every read path tolerates a dangling reference, and
+  deletion guards (`409 PRODUCT_HAS_ORDERS`) run inside the owning module.
 - **NFR-DATA-04** Migrations are forward-only, versioned, and applied in CI
   against a fresh database.
 - **NFR-DATA-05** Personal data deletion requests anonymize the account while
@@ -219,12 +250,13 @@ each statement independently verifiable. IDs are stable; do not renumber.
 
 | Area      | Requirement IDs  | Verified by                                |
 | --------- | ---------------- | ------------------------------------------ |
-| Identity  | FR-AUTH-01..06   | unit + integration + security tests        |
+| Identity  | FR-AUTH-01..08   | unit + integration + security tests        |
 | Catalog   | FR-CAT-01..06    | integration tests                          |
 | Lifecycle | FR-PROD-01..06   | unit (state machine) + integration         |
 | Discovery | FR-SEARCH-01..05 | integration + performance test             |
 | Cart      | FR-CART-01..04   | integration                                |
-| Orders    | FR-ORD-01..08    | unit + integration + concurrency test      |
+| Orders    | FR-ORD-01..09    | unit + integration + concurrency test      |
 | Seller    | FR-SELL-01..03   | integration (cross-tenant)                 |
 | Admin     | FR-ADMIN-01..04  | integration + audit test                   |
+| Addresses | FR-ADDR-01..04   | integration (when the endpoints land)      |
 | NFRs      | NFR-*            | performance, security, and ops test suites |

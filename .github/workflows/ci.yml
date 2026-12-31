@@ -1,0 +1,44 @@
+# CI pipeline — docs/testing.md §9, steps 1–4 (NFR-OPS-03).
+#
+# Deferred with the tooling they need (OQ-37): step 5 (build artifact — the
+# API runs from source today; the artifact will be the Docker image), step 6
+# (Playwright E2E + nightly performance), the §8 coverage gate
+# (@vitest/coverage-v8 not yet approved) and secrets scanning (scanner not
+# yet approved). See the status note at the end of testing.md §9.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Installs exactly what package-lock.json pins — the approved npm
+      # toolchain only (AGENTS rule 2: no unapproved packages).
+      - name: Install
+        run: npm ci
+
+      # §9.1 — typecheck + eslint + prettier (the SAST stand-in, NFR-SEC-07).
+      - name: Static checks
+        run: npm run lint
+
+      # §9.2 + §9.3 — unit and integration suites. Each integration suite
+      # boots mongodb-memory-server from scratch and runs the schema baseline
+      # + idempotent seed, which is this pipeline's "migration from scratch".
+      - name: Tests
+        run: npm test
+
+      # §9.4 — dependency scan against the lockfile; threshold matches
+      # testing.md §8 ("no known critical CVEs"). No extra tooling needed.
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=critical

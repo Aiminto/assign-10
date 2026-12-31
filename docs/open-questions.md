@@ -7,41 +7,48 @@ IDs are used across other documents; do not renumber.
 
 Legend — **Blocks**: the phase/gate that cannot start or close without it.
 
-| ID    | Question                                                                                                    | Blocks                | Status                                                                                                      |
-| ----- | ----------------------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| OQ-01 | Technology stack                                                                                            | G2 / Phase 1          | Resolved 2026-12-26 (ADR-003)                                                                               |
-| OQ-02 | Frontend delivery approach                                                                                  | G2 / Phase 3          | Resolved 2026-12-26 (SPA in Phase 3)                                                                        |
-| OQ-03 | Authentication methods                                                                                      | G2 / Phase 1          | Resolved 2026-12-26 (ADR-005)                                                                               |
-| OQ-04 | Media storage                                                                                               | G2 / Phase 2          | Resolved 2026-12-26 (ADR-007)                                                                               |
-| OQ-05 | Payment handling in MVP                                                                                     | G2 / Phase 4          | Resolved 2026-12-26 (ADR-009)                                                                               |
-| OQ-06 | Revenue/commission model                                                                                    | Phase 7               | open                                                                                                        |
-| OQ-07 | Currency & locale                                                                                           | G2 / Phase 4          | Resolved 2026-12-27 (single currency EUR)                                                                   |
-| OQ-08 | Tax responsibility                                                                                          | Phase 7               | open                                                                                                        |
-| OQ-09 | Seller onboarding policy                                                                                    | Phase 2               | open                                                                                                        |
-| OQ-10 | Delivery & shipping model                                                                                   | Phase 7               | open                                                                                                        |
-| OQ-11 | Guest cart / guest checkout                                                                                 | Phase 4               | open                                                                                                        |
-| OQ-12 | Personal-data deletion policy                                                                               | Phase 6               | open                                                                                                        |
-| OQ-13 | Legal page content                                                                                          | Phase 6               | open                                                                                                        |
-| OQ-14 | Email delivery                                                                                              | Phase 1               | Resolved 2026-12-26 (no email in MVP)                                                                       |
-| OQ-15 | Re-moderation after edits                                                                                   | Phase 5               | open                                                                                                        |
-| OQ-16 | Suspended-seller visibility                                                                                 | Phase 2               | Resolved 2026-12-27 (hide + read-only)                                                                      |
-| OQ-17 | Dual roles (buyer = seller)                                                                                 | Phase 1               | Resolved 2026-12-26 (single role)                                                                           |
-| OQ-18 | Vehicles scope                                                                                              | Phase 2               | open                                                                                                        |
-| OQ-19 | Build vs buy                                                                                                | Phase 0               | open (default "build" assumed, no blocker)                                                                  |
-| OQ-20 | Hosting / deployment target                                                                                 | Phase 6               | open                                                                                                        |
-| OQ-21 | Test & CI tooling                                                                                           | Phase 1               | Resolved 2026-12-26 (vitest + pg-mem → mongodb-memory-server per ADR-013)                                   |
-| OQ-22 | Variants & per-variant stock                                                                                | Phase 4               | open                                                                                                        |
-| OQ-23 | Moderation policy (all listings vs trusted sellers)                                                         | Phase 2               | Resolved 2026-12-27 (full review, MVP)                                                                      |
-| OQ-24 | Database engine: task requests MongoDB vs approved PostgreSQL (ADR-004)                                     | any persistence work  | Resolved 2026-12-27 (ADR-013: MongoDB)                                                                      |
-| OQ-25 | HTTP framework: task requests Express vs implemented Fastify                                                | any HTTP-layer change | Resolved 2026-12-27 (ADR-013: Express)                                                                      |
-| OQ-26 | Requested module list/layout (incl. payments, reviews, wishlist) vs approved module map                     | Phase 2+              | open — out-of-scope modules; catalog landed in `modules/catalog` (ADR-013), rest stays post-MVP per ADR-009 |
-| OQ-27 | Requested seller _role_ vs resolved OQ-17 single-role model                                                 | Phase 1 changes       | open — conflicts with resolved OQ-17                                                                        |
-| OQ-28 | Media upload needs an object-storage provider (ADR-007 signed URLs)                                         | Phase 2 media         | open — `POST /products/{id}/media` deferred                                                                 |
-| OQ-29 | `Category.status` values are never enumerated in the docs                                                   | Phase 2               | open — `active`/`inactive` assumed                                                                          |
-| OQ-30 | Product state machine: FR-PROD-01 list vs domain §4.1 `edit` arrow vs api.md `restore`                      | Phase 2               | Resolved 2026-12-27 (full documented set)                                                                   |
-| OQ-31 | FR-PROD-06 `PRODUCT_HAS_ORDERS` guard needs the orders module (Phase 4)                                     | Phase 4               | open — seam shipped in Phase 2, test in Phase 4                                                             |
-| OQ-32 | Attribute length/uniqueness constraints (vin 17 unique, isbn 13) not representable in `AttributeDefinition` | Phase 2               | open — needs `max_length`/`is_unique` fields                                                                |
-| OQ-33 | Slug regex (api.md §3.4, hyphen-only) rejects seeded `home_appliances` (domain §6)                          | Phase 2               | Resolved 2026-12-27 (keep slug, relax regex)                                                                |
+| ID    | Question                                                                                                    | Blocks                          | Status                                                                                                                        |
+| ----- | ----------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| OQ-01 | Technology stack                                                                                            | G2 / Phase 1                    | Resolved 2026-12-26 (ADR-003)                                                                                                 |
+| OQ-02 | Frontend delivery approach                                                                                  | G2 / Phase 3                    | Resolved 2026-12-26 (SPA) → amended 2026-12-29: Next.js SSR storefront (ADR-014)                                              |
+| OQ-03 | Authentication methods                                                                                      | G2 / Phase 1                    | Resolved 2026-12-26 (ADR-005)                                                                                                 |
+| OQ-04 | Media storage                                                                                               | G2 / Phase 2                    | Resolved 2026-12-26 (ADR-007)                                                                                                 |
+| OQ-05 | Payment handling in MVP                                                                                     | G2 / Phase 4                    | Resolved 2026-12-26 (ADR-009)                                                                                                 |
+| OQ-06 | Revenue/commission model                                                                                    | Phase 7                         | open                                                                                                                          |
+| OQ-07 | Currency & locale                                                                                           | G2 / Phase 4                    | Resolved 2026-12-27 (single currency EUR)                                                                                     |
+| OQ-08 | Tax responsibility                                                                                          | Phase 7                         | open                                                                                                                          |
+| OQ-09 | Seller onboarding policy                                                                                    | Phase 2                         | open                                                                                                                          |
+| OQ-10 | Delivery & shipping model                                                                                   | Phase 7                         | open                                                                                                                          |
+| OQ-11 | Guest cart / guest checkout                                                                                 | Phase 4                         | open                                                                                                                          |
+| OQ-12 | Personal-data deletion policy                                                                               | Phase 6                         | open                                                                                                                          |
+| OQ-13 | Legal page content                                                                                          | Phase 6                         | open                                                                                                                          |
+| OQ-14 | Email delivery                                                                                              | Phase 1                         | Resolved 2026-12-26 (no email in MVP)                                                                                         |
+| OQ-15 | Re-moderation after edits                                                                                   | Phase 5                         | open                                                                                                                          |
+| OQ-16 | Suspended-seller visibility                                                                                 | Phase 2                         | Resolved 2026-12-27 (hide + read-only)                                                                                        |
+| OQ-17 | Dual roles (buyer = seller)                                                                                 | Phase 1                         | Resolved 2026-12-26 (single role)                                                                                             |
+| OQ-18 | Vehicles scope                                                                                              | Phase 2                         | open                                                                                                                          |
+| OQ-19 | Build vs buy                                                                                                | Phase 0                         | open (default "build" assumed, no blocker)                                                                                    |
+| OQ-20 | Hosting / deployment target                                                                                 | Phase 6                         | open                                                                                                                          |
+| OQ-21 | Test & CI tooling                                                                                           | Phase 1                         | Resolved 2026-12-26 (vitest + pg-mem → mongodb-memory-server per ADR-013)                                                     |
+| OQ-22 | Variants & per-variant stock                                                                                | Phase 4                         | open                                                                                                                          |
+| OQ-23 | Moderation policy (all listings vs trusted sellers)                                                         | Phase 2                         | Resolved 2026-12-27 (full review, MVP)                                                                                        |
+| OQ-24 | Database engine: task requests MongoDB vs approved PostgreSQL (ADR-004)                                     | any persistence work            | Resolved 2026-12-27 (ADR-013: MongoDB)                                                                                        |
+| OQ-25 | HTTP framework: task requests Express vs implemented Fastify                                                | any HTTP-layer change           | Resolved 2026-12-27 (ADR-013: Express)                                                                                        |
+| OQ-26 | Requested module list/layout (incl. payments, reviews, wishlist) vs approved module map                     | Phase 2+                        | open — out-of-scope modules; catalog landed in `modules/catalog` (ADR-013), rest stays post-MVP per ADR-009                   |
+| OQ-27 | Requested seller _role_ vs resolved OQ-17 single-role model                                                 | Phase 1 changes                 | open — conflicts with resolved OQ-17                                                                                          |
+| OQ-28 | Media upload needs an object-storage provider (ADR-007 signed URLs)                                         | Phase 2 media                   | open — `POST /products/{id}/media` deferred                                                                                   |
+| OQ-29 | `Category.status` values are never enumerated in the docs                                                   | Phase 2                         | open — `active`/`inactive` assumed                                                                                            |
+| OQ-30 | Product state machine: FR-PROD-01 list vs domain §4.1 `edit` arrow vs api.md `restore`                      | Phase 2                         | Resolved 2026-12-27 (full documented set)                                                                                     |
+| OQ-31 | FR-PROD-06 `PRODUCT_HAS_ORDERS` guard needs the orders module (Phase 4)                                     | Phase 4                         | open — seam shipped in Phase 2, test in Phase 4                                                                               |
+| OQ-32 | Attribute length/uniqueness constraints (vin 17 unique, isbn 13) not representable in `AttributeDefinition` | Phase 2                         | open — needs `max_length`/`is_unique` fields                                                                                  |
+| OQ-33 | Slug regex (api.md §3.4, hyphen-only) rejects seeded `home_appliances` (domain §6)                          | Phase 2                         | Resolved 2026-12-27 (keep slug, relax regex)                                                                                  |
+| OQ-34 | Frontend framework: build brief requests Next.js (App Router) vs resolved OQ-02 (SPA)                       | frontend foundation             | Resolved 2026-12-29 (ADR-014: Next.js storefront, separate deployment; OQ-02 amended)                                         |
+| OQ-35 | Auth library: build brief requests Auth.js vs ADR-005 server-side sessions (implemented, 96 tests green)    | any auth change                 | open — recommend keep ADR-005 while Express hosts the API; Auth.js only if Next.js becomes the full-stack host                |
+| OQ-36 | Brief Phases 6–8 scope (variants, wishlist, coupons, reviews, Stripe) vs approved MVP                       | brief Phase 6+                  | open — variants=OQ-22, reviews/wishlist/coupons=`product.md` §5, Stripe=ADR-009 + gate G6                                     |
+| OQ-37 | Brief tooling: pnpm (repo uses npm), Playwright, Docker (AGENTS rule 2 approval required)                   | brief Phase 4                   | open — recommend Playwright + Docker(ops/) now, keep npm; pnpm optional                                                       |
+| OQ-38 | Brief's `docs/REQUIREMENTS.md`-style filenames vs existing cross-referenced lowercase docs                  | doc maintenance                 | open — recommend keep existing names, add only the 3 missing docs in lowercase                                                |
+| OQ-39 | Brief module list omits `sellers` and `search` (approved marketplace)                                       | brief Phase 6+                  | open — recommend keep marketplace scope; brief list treated as incomplete                                                     |
+| OQ-40 | Address semantics unspecified: order snapshot of shipping address? `is_default` uniqueness?                 | Phase 3 schema / Phase 4 orders | Resolved 2026-12-29 (1a: embedded immutable `address_snapshot`; 2a: single `is_default` via partial unique index) → FR-ORD-09 |
 
 ---
 
@@ -72,6 +79,10 @@ complexity before it is needed.
 are crawlable only if SSR/SSG is later justified).
 **Blocks**: G2 → Phase 3. **Status**: _Resolved 2026-12-26_ — SPA approved;
 Phase 1 is API-only, UI starts in Phase 3.
+**Update 2026-12-29**: owner invoked the SEO justification named above —
+reopened and re-resolved as **Next.js SSR storefront, separate deployment**
+via **ADR-014** (OQ-34). The API stays Express (ADR-013); "SPA" in older
+sections of these docs means the `web/` client, now Next.js.
 
 ## OQ-03 — Authentication methods
 
@@ -247,9 +258,14 @@ confirmed unless the owner objects. Not a blocker for Phases 1–5.
 ## OQ-20 — Hosting / deployment target
 
 **Need**: cloud provider, managed DB, container platform, region, budget.
-**Recommendation**: any managed container + managed PostgreSQL; choose on
+**Recommendation**: any managed container + managed **MongoDB Atlas**
+(ADR-013 superseded the original "PostgreSQL" wording); choose on
 cost/region before Phase 6 — does not block earlier phases (local + CI only).
 **Blocks**: Phase 6. **Status**: open.
+**Update 2026-12-29**: DB is **MongoDB Atlas** (ADR-013, owner-stated);
+ADR-014 §4 requires `web/` and the API under **one registrable domain**
+(same-site cookies) — any candidate must satisfy that; OQ-37 (Docker/pnpm/
+Playwright) pairs with this decision.
 
 ## OQ-21 — Test & CI tooling
 
@@ -436,3 +452,143 @@ rejects it.
 relax the regex to `^[a-z][a-z0-9_-]{2,40}$`.
 **Blocks**: Phase 2. **Status**: _Resolved 2026-12-27_ — owner chose to keep
 `home_appliances`; api.md §3.4 regex amended.
+
+## OQ-34 — Frontend framework (build brief vs OQ-02)
+
+**Need**: the build brief specifies **Next.js (App Router)**; OQ-02 is
+_Resolved 2026-12-26_ as **SPA** ("UI starts in Phase 3"), and ADR-013 keeps
+the API on Express. The owner stated on 2026-12-29: Next.js, server-side
+rendering, separate deployments for client and server.
+**Options**: (a) **Next.js storefront as a separate deployment** calling the
+Express `/api/v1` API (amends OQ-02; preserves ADR-013 and all 96 tests;
+SSR for catalog/product pages; same-site cookie plan needed for the
+`SameSite=Lax` session cookie) — matches the owner's stated shape;
+(b) Next.js full-stack (route handlers replace Express) — supersedes
+ADR-013, rewrites the HTTP layer and most integration tests;
+(c) Next.js BFF proxying Express — two deployments, same-origin cookies
+free, one extra proxy layer.
+**Recommendation**: **(a)**, formalized as **ADR-014** before frontend code
+(AGENTS rule 7). If (b) or (c) is wanted, say so — the cost differs sharply.
+**Blocks**: frontend foundation (brief Phase 4) → Phase 3 UI.
+**Status**: _Resolved 2026-12-29_ — owner approved Phase 2; ADR-014
+Accepted records option **(a)** (Next.js storefront + Express API, separate
+deployments); OQ-02 amended in the same change.
+
+## OQ-35 — Auth.js vs ADR-005 (build brief vs accepted ADR)
+
+**Need**: the brief specifies **Auth.js**; ADR-005 (Accepted, OQ-03/OQ-17
+resolved) specifies hand-rolled server-side DB sessions with immediate
+revocation, double-submit CSRF, and admin-assisted password reset — all
+implemented and covered by the auth/authorization test suites.
+**Options**: (a) **keep ADR-005** as-is (zero churn; auth module already
+satisfies FR-AUTH-01..06; a library can be swapped in later behind the same
+module interface); (b) **Auth.js** — natural only if OQ-34 option (b)
+(full-stack Next.js) is chosen; supersedes ADR-005, reworks auth module +
+tests, and its default cookie/CSRF behavior must be mapped to
+`docs/api.md` §1–2 before G4; (c) **Better Auth** — TypeScript library with
+MongoDB adapter and DB sessions; fits Express; amends ADR-005 (schema
+ownership inside the `auth` module, routes mounted under `/api/v1`, CSRF
+parity).
+**Recommendation**: **(a)** while Express hosts the API; revisit only
+together with OQ-34.
+**Blocks**: any auth change. **Status**: open.
+
+## OQ-36 — Brief Phases 6–8 scope vs approved MVP
+
+**Need**: the brief adds **product variants, wishlist, coupons/discounts,
+reviews, and Stripe payments** (Phase 8). Current approvals: variants =
+OQ-22 open (MVP = no variants); wishlist/reviews/coupons =
+`docs/product.md` §5 explicitly post-MVP (also OQ-26); payments = ADR-009
+Accepted ("no payments in MVP; any later payment work is **G6**").
+**Options**: (a) **keep the approved MVP scope** (recommended — AGENTS
+rules 6/8; extras stay in the roadmap Phase 7+ backlog, each entering later
+as its own vertical slice with ADR + `product.md` amendment);
+(b) add a subset now — each addition needs an owner decision recorded here
+first (variants = resolve OQ-22; wishlist/coupons/reviews = amend
+`product.md` §5 + new FRs + tests);
+(c) add Stripe now — **formal G6 approval** (owner + reviewer), supersedes
+ADR-009, roughly doubles the checkout slice (webhooks, idempotency,
+refund states, test-mode ops).
+**Recommendation**: **(a)** for this build; (b)/(c) only by explicit owner
+selection item by item.
+**Blocks**: brief Phases 6–8. **Status**: open.
+
+## OQ-37 — Brief tooling (pnpm, Playwright, Docker)
+
+**Need**: the brief specifies **pnpm**, **Playwright**, and **Docker**.
+Repo state: npm + `package-lock.json` (AGENTS rule 2 → package/tooling
+changes need explicit approval naming package + reason); OQ-21 resolved
+vitest + `mongodb-memory-server` and states **no Docker in the dev
+environment**; browser/E2E tooling was deferred to Phase 3.
+**Options**: (a) **approve Playwright (E2E) + Docker for deployment config
+only** (`ops/`, consistent with architecture §8) and **keep npm** — no
+lockfile churn (recommended); (b) approve all three including a switch to
+pnpm (regenerates the lockfile; all contributor commands change);
+(c) defer all tooling until their phases arrive.
+**Recommendation**: **(a)**; Playwright lands with the first E2E slice,
+Docker with OQ-20 (deployment).
+**Blocks**: brief Phase 4 (foundation) / Phase 10 (E2E).
+**Status**: open — no packages installed pending approval.
+**Update 2026-12-29**: Phase 4 landed the CI baseline
+(`.github/workflows/ci.yml`, testing.md §9 steps 1–4) with the existing
+npm toolchain. Also awaiting approval under this item: `@vitest/coverage-v8`
+(coverage gate, testing.md §8) and a secrets scanner (testing.md §9.4).
+
+## OQ-38 — Documentation filenames (build brief vs existing docs)
+
+**Need**: the brief lists `docs/REQUIREMENTS.md`, `ARCHITECTURE.md`,
+`API_DESIGN.md`, `TESTING.md`, `SECURITY.md`, `DATABASE_DESIGN.md`,
+`DEPLOYMENT.md`. The repo already has `requirements.md`, `architecture.md`,
+`api.md`, `testing.md`, `product.md`, `domain.md`, `roadmap.md`,
+`user-stories.md` — cross-referenced from AGENTS.md, all ADRs, and the code
+comments; renaming breaks every link (AGENTS rule 9).
+**Options**: (a) **keep the existing lowercase names** for the four that
+exist and **add only the genuinely missing three** in the same convention —
+`docs/database-design.md` (brief Phase 3), `docs/security.md`,
+`docs/deployment.md` (recommended); (b) rename everything to the brief's
+names — large mechanical churn, all cross-references updated in one change.
+**Recommendation**: **(a)**.
+**Blocks**: doc updates in later phases. **Status**: open — working
+assumption (a) applied from 2026-12-29; no renames performed.
+**Update 2026-12-29**: `docs/database-design.md` created (build brief
+Phase 3). Remaining: `docs/security.md`, `docs/deployment.md`.
+
+## OQ-39 — Brief module list omits sellers and search
+
+**Need**: the brief's module list (auth, users, products+variants,
+categories, inventory, cart, wishlist, coupons, checkout, orders, payments,
+reviews, admin) contains **no `sellers` and no `search` module**, but the
+approved product is a six-category **marketplace with third-party sellers**
+(`product.md` §2/§3, FR-SELL-_, implemented seller onboarding) and search is
+the Phase 3 buyer value (FR-SEARCH-01..05).
+**Options**: (a) **keep the approved marketplace scope**; the brief's list
+is treated as incomplete, and module ownership stays per architecture §2
+(users→`auth`, inventory→`catalog`/`orders`, checkout→`orders`) —
+recommended; (b) simplify to a single-store (admin-managed) catalog —
+requires amending `product.md`, FR-SELL-_, and deciding what happens to the
+implemented seller code/tests.
+**Recommendation**: **(a)**.
+**Blocks**: brief Phase 6+. **Status**: open.
+
+## OQ-40 — Address semantics (order snapshot & default address)
+
+**Need**: `api.md` §4.2 requires `address_id` (owned by the buyer) at
+checkout and `domain.md` defines `Address` (incl. `is_default`), but the
+`Order` entity stores **no address**, so two behaviors are unspecified:
+(1) does the order keep an **immutable snapshot** of the shipping address
+(editing/deleting the address later must not alter a placed order — same
+principle as line snapshots, FR-ORD-01/NFR-DATA-03), and (2) is at most
+one address per user `is_default` (and what breaks if none is)?
+**Options for (1)**: (a) snapshot the address fields onto the order at
+checkout (recommended — fulfillment must survive address edits);
+(b) reference only (order shows current address — drift risk).
+**Options for (2)**: (a) enforce single default, auto-clear others on
+set (recommended); (b) allow many defaults, first wins; (c) no rule.
+**Recommendation**: **(1a) + (2a)**; record as FR-ORD/FR-ADDR amendments
+when answered.
+**Blocks**: Phase 3 schema (G3) and Phase 4 orders.
+**Status**: _Resolved 2026-12-29_ — owner chose **(1a) embedded immutable
+`address_snapshot` + (2a) single `is_default` per user (partial unique
+index); recorded as **FR-ORD-09**, FR-ADDR-03/04 amendments, `domain.md`
+Order/Address rows, and `database-design.md` §4.1/§4.3. G3 signed the
+same day (owner + reviewer, solo repository).

@@ -142,3 +142,11 @@ Coverage floors may never be lowered to make CI green (AGENTS.md §5).
 4. security subset (SAST, deps, secrets)
 5. build artifact
 6. main branch: E2E + nightly performance job
+
+**Status (2026-12-29)**: steps 1–4 run on every push via
+`.github/workflows/ci.yml` (static checks, unit + integration suites, and a
+lockfile dependency audit; eslint is the current SAST stand-in). Deferred
+with their tooling (**OQ-37**): step 5 (no build step exists yet — the API
+runs from source; the artifact will be the Docker image), step 6 (Playwright
+E2E + nightly performance), the §8 coverage gate (`@vitest/coverage-v8` not
+yet approved) and secrets scanning (scanner not yet approved).

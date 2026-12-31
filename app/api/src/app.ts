@@ -1,0 +1,13 @@
+import express, { type Express, type Request, type Response } from 'express';
+import router from './routes/index.ts';
+
+
+
+export const app: Express = express();
+app.use('/api/v1', router)
+app.use('/products', router)
+
+app.get('/', (req: Request, res: Response) => {
+  res.send('Hello World! batija ki koro');
+});
+

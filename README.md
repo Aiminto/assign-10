@@ -97,7 +97,8 @@ app/src/shared/              config, db, logger, audit, migrate, errors, ids,
 app/src/http/                app, server, middleware, validation, rate-limit
 app/tests/{unit,integration} one file per feature/behaviour
 docs/                        product, requirements, domain, architecture, api,
-                             testing, roadmap, decisions (ADRs), open-questions
+                             database-design, testing, roadmap, decisions (ADRs),
+                             open-questions, user-stories
 ```
 
 Modules expose a public interface only (`modules/<feature>/index.ts`);
@@ -116,10 +117,11 @@ the testing strategy are documented in `docs/testing.md`.
 
 ## Key decisions
 
-| ADR                                                  | Decision                                |
-| ---------------------------------------------------- | --------------------------------------- |
-| [ADR-013](docs/decisions/ADR-013-express-mongodb.md) | Express 5 + MongoDB (current stack)     |
-| [ADR-009](docs/decisions/)                           | no payments/reviews/wishlist in the MVP |
-| [ADR-008](docs/decisions/)                           | MongoDB `$text` search (Phase 3)        |
+| ADR                                                    | Decision                                |
+| ------------------------------------------------------ | --------------------------------------- |
+| [ADR-013](docs/decisions/ADR-013-express-mongodb.md)   | Express 5 + MongoDB (current stack)     |
+| [ADR-014](docs/decisions/ADR-014-nextjs-storefront.md) | Next.js storefront, separate deployment |
+| [ADR-009](docs/decisions/)                             | no payments/reviews/wishlist in the MVP |
+| [ADR-008](docs/decisions/)                             | MongoDB `$text` search (Phase 3)        |
 
 Open questions and owner decisions are tracked in `docs/open-questions.md`.

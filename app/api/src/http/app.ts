@@ -11,6 +11,7 @@ import {
   isMutatingMethod,
   verifyCsrf,
 } from './csrf';
+import { createCors } from './cors';
 import { errorHandler, notFoundHandler, sendProblem } from './problem';
 import { createRateLimiter } from './rate-limit';
 import { adminRoutes } from '../modules/admin/admin.routes';
@@ -54,6 +55,11 @@ export function buildApp(options: BuildAppOptions): Express {
     req.sessionInvalid = false;
     next();
   });
+
+  // Cross-origin allow-list for the separately deployed storefront (ADR-014).
+  // Mounted before body parsing and the rate limiter so preflights are
+  // answered immediately and never consume the request budget.
+  app.use(createCors(config.webOrigins));
 
   app.use(express.json({ limit: BODY_LIMIT }));
   app.use(cookieParser());

@@ -1,11 +1,13 @@
 # Architecture
 
-Status: approved (G1, 2026-12-26) · Decisions: `docs/decisions/` (ADR-001..ADR-012)
+Status: approved (G1, 2026-12-26) · amended 2026-12-29 (ADR-014: Next.js
+storefront as a separate deployment) · Decisions: `docs/decisions/` (ADR-001..ADR-014)
 
 ## 1. Recommended shape: modular monolith
 
-A **single deployable application** with strict internal module boundaries,
-plus one database (MongoDB, ADR-013) and a separate static web client.
+A **single deployable API application** with strict internal module
+boundaries, one database (MongoDB, ADR-013), and a **separate Next.js
+storefront** (ADR-014).
 
 Why not the alternatives (ADR-001):
 
@@ -20,8 +22,8 @@ Why not the alternatives (ADR-001):
 
 ```
                     ┌───────────────────────────────┐
-   Browser SPA ───▶ │        API / HTTP layer       │  auth middleware, validation,
-   (static)         │  (routes → DTO → module API)  │  error mapping, rate limits
+  Next.js store ──▶ │        API / HTTP layer       │  auth middleware, validation,
+  (SSR, ADR-014)    │  (routes → DTO → module API)  │  error mapping, rate limits
                     └──────────────┬────────────────┘
                                    ▼
    ┌──────────┬──────────┬─────────┴───┬──────────┬──────────┬──────────┐
@@ -57,6 +59,26 @@ by circular module calls.
 | `orders`  | orders, lines, idempotency, state machine, stock decrement/restore         | `placeOrder`, `transition`, stock reservation  |
 | `sellers` | seller profiles, approval, seller-scoped views                             | seller authorization, seller dashboards        |
 | `admin`   | user management, metrics, audit queries                                    | admin operations (delegates to owning modules) |
+
+**Module ownership of build-brief terms** (scope itself is OQ-36/OQ-39 —
+unchanged here; this table only says _where each concern lives_ if/when it
+exists):
+
+| Brief term                    | Approved home                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------------- |
+| authentication, authorization | `auth`                                                                                       |
+| users, customer profiles      | `auth` (owns `users`; FR-AUTH-07..08)                                                        |
+| products                      | `catalog`                                                                                    |
+| categories                    | `catalog`                                                                                    |
+| product variants              | `catalog` — **post-MVP**, OQ-22                                                              |
+| inventory                     | `catalog` (stock field) + `orders` (decrement/restore in the checkout transaction)           |
+| shopping cart                 | `cart`                                                                                       |
+| checkout, orders              | `orders` (one module — checkout is the order-placement flow, not a separate bounded context) |
+| admin dashboard               | `admin`                                                                                      |
+| search                        | `search` (brief omitted it — FR-SEARCH-01..05)                                               |
+| sellers                       | `sellers` (brief omitted it — FR-SELL-01..03)                                                |
+| wishlist, coupons, reviews    | **post-MVP**, `product.md` §5 (OQ-36)                                                        |
+| payments                      | **post-MVP**, ADR-009 — gate G6 (OQ-36)                                                      |
 
 ## 3. Data flow
 
@@ -151,15 +173,22 @@ All future integrations are added **behind an existing module interface**
   AGENTS.md
   README.md
   docs/ …                      # this documentation
-  app/                         # the modular monolith (one deployable)
+  app/                         # the modular monolith API (one deployable)
     src/modules/{auth,catalog,sellers,admin}/   # search/cart/orders from Phase 3/4
     src/shared/                 # config, db, logger, audit, migrate, errors,
                                 # ids, pagination, password
     src/http/                  # app, server, middleware, validation, errors mapping
     tests/{unit,integration}/
-  web/                         # SPA client (not created yet)
+  web/                         # Next.js (App Router) storefront — ADR-014,
+                               # separate deployment; calls /api/v1, no domain logic
   ops/                         # docker, CI, deploy config (not created yet)
 ```
+
+**Deployment shape (ADR-014)**: two deployables — `app/` (Express API) and
+`web/` (Next.js) — plus MongoDB Atlas. Both web hosts must share one
+registrable domain so the `SameSite=Lax` session cookie works (ADR-014 §4).
+`web/` never touches the database and contains no business rules; all
+validation, authorization, and money logic stay in `app/`.
 
 Phases 1–2 (identity/access + catalog core) are implemented in this layout
 (ADR-013); `search`, `cart` and `orders` modules appear only when their

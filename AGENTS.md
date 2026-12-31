@@ -102,6 +102,21 @@ Phase 1 (identity & access) is implemented and green; stack revised
 Phase 2 (catalog core) implemented and green — 96 tests, lint clean
 (2026-12-27). Next slice: Phase 3 (discovery), pending G3._
 
+_Build brief (2026-12-29): Phases 1–6 (requirements, architecture, database,
+foundation, authentication, core modules) complete — FR-AUTH-07..08 +
+FR-ADDR-01..04 added, NFR-DATA-03 corrected for MongoDB, OQ-34..OQ-40
+opened (OQ-40 resolved same day: address snapshot + single default →
+FR-ORD-09), **ADR-014** (Next.js storefront, separate deployment)
+accepted, roadmap mapped to the brief's 10 phases,
+`docs/database-design.md` written, foundation audited: CORS allow-list
+(`WEB_ORIGINS`, ADR-014), CI (`.github/workflows/ci.yml`, NFR-OPS-03),
+graceful shutdown (NFR-OPS-04), auth audited against ADR-005 (parity;
+production now requires `COOKIE_SECURE=true`), catalog audited (FR-CAT-05/06
+tests added; 109 tests green). **G3 signed 2026-12-29** (owner + reviewer,
+solo repo) → discovery unblocked. Pending owner decisions: OQ-35 (Auth.js),
+OQ-36 (brief scope incl. Stripe→G6), OQ-37 (pnpm/Playwright/Docker +
+coverage/secrets tooling)._
+
 ## 7. Pre-merge checklist
 
 - [ ] Change maps to a roadmap phase and a user story.
